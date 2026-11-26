@@ -6,6 +6,9 @@ public class SimpleCarDrive : MonoBehaviour
     public CarSnapZone frontRightZone;
     public CarSnapZone rearLeftZone;
     public CarSnapZone rearRightZone;
+    public CarSnapZone batteryZone;
+    public CarSnapZone steeringWheelZone;
+
 
     private Suspension frontLeftSuspension;
     private Suspension frontRightSuspension;
@@ -81,6 +84,9 @@ public class SimpleCarDrive : MonoBehaviour
         moveInput = Input.GetAxis("Vertical");
         steerInput = Input.GetAxis("Horizontal");
         handbrakeInput = Input.GetKey(KeyCode.Space) ? 1f : 0f;
+
+        if (batteryZone != null && !batteryZone.isOccupied) moveInput = 0f;
+        if (steeringWheelZone != null && !steeringWheelZone.isOccupied) steerInput = 0f;
     }
 
     void FixedUpdate()
@@ -117,6 +123,11 @@ public class SimpleCarDrive : MonoBehaviour
         UpdateWheelVisual(wheelFR, currentSteerAngle, wheelSpinAngle);
         UpdateWheelVisual(wheelRL, 0f, wheelSpinAngle);
         UpdateWheelVisual(wheelRR, 0f, wheelSpinAngle);
+
+         if(steeringWheelZone != null && steeringWheelZone.isOccupied && steeringWheelZone.partInZone != null && canDrive != false)
+        {
+            steeringWheelZone.partInZone.transform.localRotation = Quaternion.Euler(currentSteerAngle * 12f, 0f, 0f);
+        }
     }
 
     private void UpdateWheelVisual(Transform wheel, float steer, float spin)

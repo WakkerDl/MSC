@@ -32,7 +32,6 @@ public class CarSeat : MonoBehaviour
     {
         if (playerObject == null || seatPosition == null || playerCamera == null)
         {
-            Debug.LogError("Забыл назначить переменные в инспекторе CarSeat!");
             return;
         }
 
@@ -52,14 +51,11 @@ public class CarSeat : MonoBehaviour
         SimpleCarDrive controller = GetComponentInParent<SimpleCarDrive>();
         if (controller != null) controller.canDrive = true;
 
-        Debug.Log("Игрок сел в машину.");
     }
 
     private void ExitCar()
     {
         if (playerObject == null) return;
-
-        playerObject.SetActive(true);
 
         if (exitPosition != null)
         {
@@ -71,6 +67,10 @@ public class CarSeat : MonoBehaviour
             playerObject.transform.position = transform.position;
         }
 
+        playerObject.transform.localEulerAngles = new Vector3(0, playerObject.transform.localEulerAngles.y, 0);
+
+        playerObject.SetActive(true);
+
         if (originalCameraParent != null)
         {
             playerCamera.SetParent(originalCameraParent);
@@ -78,13 +78,10 @@ public class CarSeat : MonoBehaviour
             playerCamera.localRotation = originalCameraLocalRotation;
         }
 
-        playerObject.transform.localEulerAngles = new Vector3(0, playerObject.transform.localEulerAngles.y, 0);
-
         SimpleCarDrive controller = GetComponentInParent<SimpleCarDrive>();
         if (controller != null) controller.canDrive = false;
 
         isSitting = false;
-        Debug.Log("Игрок вышел из машины.");
     }
 
     private void OnTriggerEnter(Collider other)
@@ -95,7 +92,6 @@ public class CarSeat : MonoBehaviour
         {
             playerInZone = true;
             playerObject = other.gameObject;
-            Debug.Log("Игрок у водительской двери. Нажми E, чтобы сесть.");
         }
     }
 
@@ -105,7 +101,6 @@ public class CarSeat : MonoBehaviour
         {
             playerInZone = false;
             if (!isSitting) playerObject = null;
-            Debug.Log("Игрок отошел от двери");
         }
     }
 }
