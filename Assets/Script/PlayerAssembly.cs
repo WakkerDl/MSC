@@ -1,18 +1,28 @@
+using TMPro;
+using Unity.VisualScripting.FullSerializer;
+using UnityEditor.Callbacks;
 using UnityEngine;
 
 public class PlayerAssembly : MonoBehaviour
 {
     private CarPart currentPart = null;
+    public TextMeshProUGUI itemNameText;
 
     void Update()
     {
-        if (Input.GetMouseButtonDown(0))
+        UpdateUI();
+        ScrollItem();
+
+        if (currentPart != null)
         {
-            if(currentPart != null)
+            if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))
             {
                 DropItem();
             }
-            else
+        }
+        else
+        {
+            if (Input.GetMouseButtonDown(0))
             {
                 PickUpItem();
             }
@@ -84,6 +94,49 @@ public class PlayerAssembly : MonoBehaviour
         {
             currentPart.rb.isKinematic = false;
         }
+        if(currentPart != null && Input.GetMouseButtonDown(1))
+        {
+           currentPart.rb.AddForce(transform.forward * 5, ForceMode.Impulse);
+        }
         currentPart = null;
+    }
+
+    void UpdateUI()
+    {
+        if (itemNameText == null) return;
+
+        // 1. Если деталь уже в руках — показываем её название
+        if (currentPart != null)
+        {
+            itemNameText.text = currentPart.partData != null ? currentPart.partData.itemName : "";
+            return;
+        }
+
+        // 2. Если руки пустые — проверяем лучем, на какую деталь смотрим
+        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 3.0f))
+        {
+            if (hit.transform.TryGetComponent<CarPart>(out CarPart part) && part.partData != null)
+            {
+                itemNameText.text = part.partData.itemName;
+                return;
+            }
+        }
+
+        // 3. Если ни на что не смотрим — очищаем текст
+        itemNameText.text = "";
+    }
+
+    void ScrollItem()
+    {
+        if(currentPart == null)
+        {
+            return;
+        }
+        
+        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        if(Mathf.Abs(scroll) > 0.001)
+        {
+            currentPart.transform.Rotate(transform.right, scroll * 100, Space.World);
+        }
     }
 }
