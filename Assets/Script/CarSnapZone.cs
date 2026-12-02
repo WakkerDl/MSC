@@ -63,6 +63,13 @@ public class CarSnapZone : MonoBehaviour
             partInZone.rb.angularVelocity = Vector3.zero;
             partInZone.rb.isKinematic = true;
             partInZone.rb.detectCollisions = false;
+
+            // Добавление массы детали к кузову.
+            if (carBodyRigidbody == null) carBodyRigidbody = GetComponentInParent<Rigidbody>();
+            if (carBodyRigidbody != null)
+            {
+                carBodyRigidbody.mass += partInZone.rb.mass;
+            }
         }
 
         partInZone.isInstalled = true;

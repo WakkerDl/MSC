@@ -8,6 +8,9 @@ public class SimpleCarDrive : MonoBehaviour
     public CarSnapZone rearRightZone;
     public CarSnapZone batteryZone;
     public CarSnapZone steeringWheelZone;
+    public CarSnapZone handbrakeZone;
+    public float handbrakeLiftAngle = 35f;
+    private bool isHandbrakeOn = false;
 
 
     private Suspension frontLeftSuspension;
@@ -36,9 +39,12 @@ public class SimpleCarDrive : MonoBehaviour
     private float currentSteerAngle = 0f;
     private float wheelSpinAngle = 0f;
 
+    public float handbrakePower = 0f;
+
     void Start()
     {
         carRb = GetComponent<Rigidbody>();
+        carRb.centerOfMass = new Vector3(0f, -0.35f, 0.1f);
 
         frontLeftSuspension = frontLeftZone.GetComponent<Suspension>();
         frontRightSuspension = frontRightZone.GetComponent<Suspension>();
@@ -70,20 +76,29 @@ public class SimpleCarDrive : MonoBehaviour
         }
     }
 
-    void Update()
+     void Update()
     {
+        bool hasHandbrake = (handbrakeZone != null && handbrakeZone.isOccupied);
+        if (!hasHandbrake) isHandbrakeOn = false;
+
         if (!canDrive)
         {
             moveInput = 0f;
             steerInput = 0f;
             brakeInput = 0f;
-            handbrakeInput = 0f;
+            handbrakeInput = isHandbrakeOn ? 1f : 0f;
             return;
         }
 
         moveInput = Input.GetAxis("Vertical");
         steerInput = Input.GetAxis("Horizontal");
-        handbrakeInput = Input.GetKey(KeyCode.Space) ? 1f : 0f;
+
+        if (hasHandbrake && Input.GetKeyDown(KeyCode.Space))
+        {
+            isHandbrakeOn = !isHandbrakeOn;
+        }
+
+        handbrakeInput = isHandbrakeOn ? 1f : 0f;
 
         if (batteryZone != null && !batteryZone.isOccupied) moveInput = 0f;
         if (steeringWheelZone != null && !steeringWheelZone.isOccupied) steerInput = 0f;
@@ -124,11 +139,31 @@ public class SimpleCarDrive : MonoBehaviour
         UpdateWheelVisual(wheelRL, 0f, wheelSpinAngle);
         UpdateWheelVisual(wheelRR, 0f, wheelSpinAngle);
 
-         if(steeringWheelZone != null && steeringWheelZone.isOccupied && steeringWheelZone.partInZone != null && canDrive != false)
+        if(steeringWheelZone != null && steeringWheelZone.isOccupied && steeringWheelZone.partInZone != null && canDrive != false)
         {
             steeringWheelZone.partInZone.transform.localRotation = Quaternion.Euler(currentSteerAngle * 12f, 0f, 0f);
         }
-    }
+
+        if (handbrakeZone != null && handbrakeZone.isOccupied && handbrakeZone.partInZone != null)
+        {
+            float targetAngle = isHandbrakeOn ? handbrakeLiftAngle : 0f;
+            Quaternion targetRot = Quaternion.Euler(targetAngle, 0f, 0f);
+            handbrakeZone.partInZone.transform.localRotation = Quaternion.Lerp(
+                handbrakeZone.partInZone.transform.localRotation,
+                targetRot,
+                Time.fixedDeltaTime * 10f
+            );
+        }
+
+        if (isHandbrakeOn && Mathf.Abs(moveInput) < 0.05f && carRb.velocity.magnitude < 0.25f)
+        {
+            carRb.drag = 20f;
+        }
+        else
+        {
+            carRb.drag = 0;
+        }
+            }
 
     private void UpdateWheelVisual(Transform wheel, float steer, float spin)
     {

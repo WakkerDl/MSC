@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fd036017a27abc4ab1042617523616d, type: 3}
   m_Name: Steering_wheel
   m_EditorClassIdentifier: 
-  itemName: Steering_wheel
+  itemName: Steering wheel
   itemID: steering_wheel

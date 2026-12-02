@@ -1,31 +1,48 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class MouseLook : MonoBehaviour
 {
-    private float sensivity = 200.0f;
+    public float sensivity = 200.0f;
     public Transform player;
 
-    float xRotation = 0;
-    // Start is called before the first frame update
+    public bool isInCar = false;
+
+    private float xRotation = 0f;
+    private float yRotation = 0f;
+
     void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
-        
     }
 
-    // Update is called once per frame
     void Update()
     {
         float mouseX = Input.GetAxis("Mouse X") * sensivity * Time.deltaTime;
         float mouseY = Input.GetAxis("Mouse Y") * sensivity * Time.deltaTime;
 
         xRotation -= mouseY;
-        xRotation = Math.Clamp(xRotation, -90f, 90f);
+        xRotation = Mathf.Clamp(xRotation, -75f, 75f);
 
-        transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        player.Rotate(Vector3.up * mouseX);
+        if (isInCar)
+        {
+            yRotation += mouseX;
+            yRotation = Mathf.Clamp(yRotation, -110f, 110f);
+            transform.localRotation = Quaternion.Euler(xRotation, yRotation, 0f);
+        }
+        else
+        {
+            transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+            if (player != null)
+            {
+                player.Rotate(Vector3.up * mouseX);
+            }
+        }
+    }
+
+    public void ResetLook()
+    {
+        xRotation = 0f;
+        yRotation = 0f;
+        transform.localRotation = Quaternion.identity;
     }
 }

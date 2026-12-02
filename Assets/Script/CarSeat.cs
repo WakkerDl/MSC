@@ -51,6 +51,12 @@ public class CarSeat : MonoBehaviour
         SimpleCarDrive controller = GetComponentInParent<SimpleCarDrive>();
         if (controller != null) controller.canDrive = true;
 
+        MouseLook look = playerCamera.GetComponent<MouseLook>();
+        if (look != null)
+        {
+            look.isInCar = true;
+            look.ResetLook();
+        }
     }
 
     private void ExitCar()
@@ -81,6 +87,12 @@ public class CarSeat : MonoBehaviour
         SimpleCarDrive controller = GetComponentInParent<SimpleCarDrive>();
         if (controller != null) controller.canDrive = false;
 
+        MouseLook look = playerCamera.GetComponent<MouseLook>();
+        if (look != null)
+        {
+            look.isInCar = false;
+            look.ResetLook();
+        }
         isSitting = false;
     }
 

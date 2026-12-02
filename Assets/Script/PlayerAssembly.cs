@@ -33,7 +33,7 @@ public class PlayerAssembly : MonoBehaviour
     {
         RaycastHit hit;
 
-        if(Physics.Raycast(transform.position, transform.forward, out hit, 3.0f))
+        if(Physics.Raycast(transform.position, transform.forward, out hit, 4.0f))
         {
             //Если деатль на земле
             if(hit.transform.TryGetComponent<CarPart>(out CarPart part) && hit.transform.gameObject.layer == LayerMask.NameToLayer("Item"))
@@ -45,9 +45,13 @@ public class PlayerAssembly : MonoBehaviour
                     if (part.col != null)
                     {
                         part.col.enabled = true;
-                        part.col.isTrigger = false;
                         part.rb.isKinematic = false;
                         part.rb.detectCollisions = true;
+                    }
+
+                    if (part.currentZone.carBodyRigidbody != null && part.rb != null)
+                    {
+                        part.currentZone.carBodyRigidbody.mass -= part.rb.mass;
                     }
 
                     if (part.currentZone != null)
@@ -65,7 +69,12 @@ public class PlayerAssembly : MonoBehaviour
                 currentPart.isHeldInHands = true;
                 hit.transform.SetParent(transform);
 
-                if(currentPart.rb != null)
+                if (currentPart.col != null)
+                {
+                    currentPart.col.isTrigger = true;
+                }
+
+                if (currentPart.rb != null)
                 {
                     currentPart.rb.isKinematic = true;
                 }
@@ -78,6 +87,7 @@ public class PlayerAssembly : MonoBehaviour
         if(currentPart.col != null)
         {
             currentPart.col.enabled = true;
+            currentPart.col.isTrigger = false;
         }
 
         currentPart.isHeldInHands = false;

@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fd036017a27abc4ab1042617523616d, type: 3}
   m_Name: Data_Wheel_Rear_Left
   m_EditorClassIdentifier: 
-  itemName: Rear_Left_Wheel
+  itemName: Rear Left Wheel
   itemID: wheel_rl
