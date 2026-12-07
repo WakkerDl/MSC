@@ -5,11 +5,22 @@ using UnityEngine;
 
 public class PlayerAssembly : MonoBehaviour
 {
+    public CarSeat carSeat;
     private CarPart currentPart = null;
     public TextMeshProUGUI itemNameText;
 
+    void Start()
+    {
+        carSeat = FindObjectOfType<CarSeat>();
+    }
     void Update()
     {
+        if (carSeat != null && carSeat.isSitting)
+        {
+            if (itemNameText != null) itemNameText.text = "";
+            return;
+        }
+
         UpdateUI();
         ScrollItem();
 
@@ -32,11 +43,12 @@ public class PlayerAssembly : MonoBehaviour
     void PickUpItem()
     {
         RaycastHit hit;
+        int itemLayerMask = LayerMask.GetMask("Item");
 
-        if(Physics.Raycast(transform.position, transform.forward, out hit, 4.0f))
+       if (Physics.Raycast(transform.position, transform.forward, out hit, 4.0f, itemLayerMask))
         {
-            //Если деатль на земле
-            if(hit.transform.TryGetComponent<CarPart>(out CarPart part) && hit.transform.gameObject.layer == LayerMask.NameToLayer("Item"))
+            CarPart part = hit.collider.GetComponentInParent<CarPart>();
+            if (part != null)
             {
                 if (part.isInstalled)
                 {
@@ -49,13 +61,13 @@ public class PlayerAssembly : MonoBehaviour
                         part.rb.detectCollisions = true;
                     }
 
-                    if (part.currentZone.carBodyRigidbody != null && part.rb != null)
-                    {
-                        part.currentZone.carBodyRigidbody.mass -= part.rb.mass;
-                    }
-
                     if (part.currentZone != null)
                     {
+                        if (part.currentZone.carBodyRigidbody != null && part.rb != null)
+                        {
+                            part.currentZone.carBodyRigidbody.mass -= part.rb.mass;
+                        }
+
                         Suspension susp = part.currentZone.GetComponent<Suspension>();
                         if (susp != null) susp.SetWheelVisual(null);
 
@@ -67,7 +79,7 @@ public class PlayerAssembly : MonoBehaviour
 
                 currentPart = part;
                 currentPart.isHeldInHands = true;
-                hit.transform.SetParent(transform);
+                part.transform.SetParent(transform);
 
                 if (currentPart.col != null)
                 {
@@ -84,14 +96,9 @@ public class PlayerAssembly : MonoBehaviour
 
     void DropItem()
     {
-        if(currentPart.col != null)
-        {
-            currentPart.col.enabled = true;
-            currentPart.col.isTrigger = false;
-        }
-
         currentPart.isHeldInHands = false;
 
+        // Если деталь поднесена к зоне установки — сразу примагничиваем БЕЗ включения столкновений!
         if (currentPart.currentZone != null)
         {
             currentPart.currentZone.PartSnap();
@@ -99,14 +106,21 @@ public class PlayerAssembly : MonoBehaviour
             return; 
         }
 
+        // Твёрдый коллайдер включаем ТОЛЬКО если бросаем деталь на пол/стол
+        if (currentPart.col != null)
+        {
+            currentPart.col.enabled = true;
+            currentPart.col.isTrigger = false;
+        }
+
         currentPart.transform.SetParent(null);
         if (currentPart.rb != null)
         {
             currentPart.rb.isKinematic = false;
         }
-        if(currentPart != null && Input.GetMouseButtonDown(1))
+        if (currentPart != null && Input.GetMouseButtonDown(1))
         {
-           currentPart.rb.AddForce(transform.forward * 5, ForceMode.Impulse);
+            currentPart.rb.AddForce(transform.forward * 5, ForceMode.Impulse);
         }
         currentPart = null;
     }
@@ -123,9 +137,10 @@ public class PlayerAssembly : MonoBehaviour
         }
 
         // 2. Если руки пустые — проверяем лучем, на какую деталь смотрим
-        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 3.0f))
+        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 3.0f, ~0, QueryTriggerInteraction.Ignore))
         {
-            if (hit.transform.TryGetComponent<CarPart>(out CarPart part) && part.partData != null)
+            CarPart part = hit.collider.GetComponentInParent<CarPart>();
+            if (part != null && part.partData != null)
             {
                 itemNameText.text = part.partData.itemName;
                 return;

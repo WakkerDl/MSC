@@ -56,13 +56,17 @@ public class CarSnapZone : MonoBehaviour
 
         partInZone.transform.localPosition = Vector3.zero;
         partInZone.transform.localRotation = Quaternion.identity;
+        
+        if (partInZone.col != null)
+        {
+            partInZone.col.isTrigger = true;
+        }
 
         if (partInZone.rb != null)
         {
             partInZone.rb.velocity = Vector3.zero;
             partInZone.rb.angularVelocity = Vector3.zero;
             partInZone.rb.isKinematic = true;
-            partInZone.rb.detectCollisions = false;
 
             // Добавление массы детали к кузову.
             if (carBodyRigidbody == null) carBodyRigidbody = GetComponentInParent<Rigidbody>();
